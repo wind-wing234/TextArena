@@ -24,7 +24,7 @@ class WordleEnv(ta.Env):
         self.word_length = word_length
         self.num_guesses = num_guesses
         self._load_word_list(hardcore=hardcore)
-        self.dictionary = EnglishDictionary(keep_proper_nouns=False, include_nltk=True)
+        self.dictionary = EnglishDictionary(keep_proper_nouns=True, include_nltk=True) # self.word_list keeps capitalized words; therefore, self.dictionary also retains them to ensure consistency and full coverage of self.word_list.
 
     def get_board_str(self):
         return create_board_str(game_state=self.state.game_state)
@@ -34,8 +34,10 @@ class WordleEnv(ta.Env):
     
     def _load_word_list(self, hardcore: bool = False) -> None:
         """ Load the word list based on the 'hardcore' parameter """
-        word_list = words.words("en") if hardcore else words.words("en-basic") # Get word list
-        self.word_list = [word for word in word_list if pos_tag([word])[0][1] in ["NN"] and len(word) == self.word_length] # Filter words based on POS tags
+        raw_words = words.words("en") if hardcore else words.words("en-basic") # Get word list
+        # Make sure all words are lowercase !!!
+        candidates = [word.lower() for word in raw_words if len(word) == self.word_length]
+        self.word_list = [word for word in candidates if pos_tag([word])[0][1] in ["NN"]] # Filter words based on POS tags
 
     def reset(self, num_players: int = 1, seed: Optional[int] = None):
         self.state = ta.SinglePlayerState(num_players=num_players, seed=seed)
