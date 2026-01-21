@@ -32,16 +32,22 @@ class ActionFormattingWrapper(ActionWrapper):
     def action(self, action: str) -> str:
         """
         Format the action by adding brackets if they're missing.
-        
+
         This method checks if the action already contains square brackets.
         If not, it wraps the entire action string in square brackets.
-        
+
+        Note: Actions starting with '<message>' are exempt from bracket wrapping,
+        as they use a different format for cooperative game communication.
+
         Args:
             action (str): The action to format.
-            
+
         Returns:
             str: The formatted action, with brackets added if necessary.
         """
+        # Don't wrap communication messages (used in cooperative games)
+        if action.strip().lower().startswith("<message>"):
+            return action
         if "[" not in action and "]" not in action:
             return f"[{action}]"
         else:

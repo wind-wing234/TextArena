@@ -17,6 +17,7 @@ import random
 from typing import Optional, Tuple, List, Dict, Any
 
 import textarena as ta
+from textarena.core import GAME_ID
 from textarena.envs.Wordle.utils import (
     load_word_list,
     create_dictionary,
@@ -192,16 +193,10 @@ class CooperativeWordleEnv(ta.Env):
         remaining_comms = game_state["max_communications"] - game_state["round_comm_count"]
         current_guesser = game_state["current_guesser"]
 
-        # Broadcast the message to both players
-        formatted_message = (
-            f"[Player {player_id}] says: {message_content}\n"
-            f"(Communications remaining this round: {remaining_comms})"
-        )
-
         self.state.add_observation(
-            message=formatted_message,
+            message=f"(Communications remaining this round: {remaining_comms})",
             observation_type=ta.ObservationType.GAME_MESSAGE,
-            from_id=player_id,
+            from_id=GAME_ID,
             to_id=-1
         )
 
@@ -342,7 +337,7 @@ class CooperativeWordleEnv(ta.Env):
             message=(
                 f"\n--- New Round ---\n"
                 f"Player {new_guesser} is now the guesser.\n"
-                f"Player {non_guesser}, you may start the communication phase."
+                f"Player {non_guesser} can start the communication phase."
             ),
             observation_type=ta.ObservationType.GAME_MESSAGE,
             from_id=-1,
