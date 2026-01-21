@@ -139,6 +139,18 @@ register_with_versions(id="Wordle-v0-hardcore",         entry_point="textarena.e
 register_with_versions(id="Wordle-v0-long",             entry_point="textarena.envs.Wordle.env:WordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=False, word_length=7, num_guesses=9)
 register_with_versions(id="Wordle-v0-long-hardcore",    entry_point="textarena.envs.Wordle.env:WordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=True,  word_length=7, num_guesses=9)
 
+# Wordle Competitive (2 Player)
+register_with_versions(id="Wordle-competitive-v0",               entry_point="textarena.envs.Wordle.competitive_env:CompetitiveWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=False, word_length=5, num_guesses=6)
+register_with_versions(id="Wordle-competitive-v0-hardcore",      entry_point="textarena.envs.Wordle.competitive_env:CompetitiveWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=True,  word_length=5, num_guesses=6)
+register_with_versions(id="Wordle-competitive-v0-long",          entry_point="textarena.envs.Wordle.competitive_env:CompetitiveWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=False, word_length=7, num_guesses=9)
+register_with_versions(id="Wordle-competitive-v0-long-hardcore", entry_point="textarena.envs.Wordle.competitive_env:CompetitiveWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=True,  word_length=7, num_guesses=9)
+
+# Wordle Cooperative (2 Player)
+register_with_versions(id="Wordle-cooperative-v0",               entry_point="textarena.envs.Wordle.cooperative_env:CooperativeWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=False, word_length=5, num_guesses=6)
+register_with_versions(id="Wordle-cooperative-v0-hardcore",      entry_point="textarena.envs.Wordle.cooperative_env:CooperativeWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=True,  word_length=5, num_guesses=6)
+register_with_versions(id="Wordle-cooperative-v0-long",          entry_point="textarena.envs.Wordle.cooperative_env:CooperativeWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=False, word_length=7, num_guesses=9)
+register_with_versions(id="Wordle-cooperative-v0-long-hardcore", entry_point="textarena.envs.Wordle.cooperative_env:CooperativeWordleEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, hardcore=True,  word_length=7, num_guesses=9)
+
 # WordSearch (1 Player)
 register_with_versions(id="WordSearch-v0",          entry_point="textarena.envs.WordSearch.env:WordSearchEnv", wrappers={"default": [LLMObservationWrapper], "-train": [GameMessagesAndCurrentBoardObservationWrapper]}, hardcore=False )
 register_with_versions(id="WordSearch-v0-hardcore", entry_point="textarena.envs.WordSearch.env:WordSearchEnv", wrappers={"default": [LLMObservationWrapper], "-train": [GameMessagesAndCurrentBoardObservationWrapper]}, hardcore=True  )

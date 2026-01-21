@@ -1,43 +1,29 @@
-import re, nltk, random 
-from nltk import pos_tag
-from nltk.corpus import words
+import re, random
 from typing import Optional, Tuple, List, Dict, Any
 
 import textarena as ta
 from textarena.envs.Wordle.renderer import create_board_str
-from textarena.envs.utils.word_lists import EnglishDictionary
+from textarena.envs.Wordle.utils import (
+    load_word_list,
+    create_dictionary,
+    evaluate_guess,
+    check_word,
+)
 
-try:
-    pos_tag(['test'])
-except LookupError:
-    nltk.download('averaged_perceptron_tagger_eng', quiet=True)
-
-try:
-    words.words()
-except LookupError:
-    nltk.download('words', quiet=True)
-    
 class WordleEnv(ta.Env):
     def __init__(self, word_length: int = 5, num_guesses: int = 6, hardcore: Optional[bool] = False):
         """ Initializes the Wordle environment """
         super().__init__()
         self.word_length = word_length
         self.num_guesses = num_guesses
-        self._load_word_list(hardcore=hardcore)
-        self.dictionary = EnglishDictionary(keep_proper_nouns=True, include_nltk=True) # self.word_list keeps capitalized words; therefore, self.dictionary also retains them to ensure consistency and full coverage of self.word_list.
+        self.word_list = load_word_list(word_length=word_length, hardcore=hardcore)
+        self.dictionary = create_dictionary()
 
     def get_board_str(self):
         return create_board_str(game_state=self.state.game_state)
         
     def _check_word(self, word: str) -> bool:
-        return self.dictionary.is_english_word(word)
-    
-    def _load_word_list(self, hardcore: bool = False) -> None:
-        """ Load the word list based on the 'hardcore' parameter """
-        raw_words = words.words("en") if hardcore else words.words("en-basic") # Get word list
-        # Make sure all words are lowercase !!!
-        candidates = [word.lower() for word in raw_words if len(word) == self.word_length]
-        self.word_list = [word for word in candidates if pos_tag([word])[0][1] in ["NN"]] # Filter words based on POS tags
+        return check_word(word, self.dictionary, self.word_list)
 
     def reset(self, num_players: int = 1, seed: Optional[int] = None):
         self.state = ta.SinglePlayerState(num_players=num_players, seed=seed)
@@ -102,41 +88,8 @@ class WordleEnv(ta.Env):
         return self.state.step()
 
     def _evaluate_guess(self, guess: str) -> List[str]:
-        """
-        Evaluates the player's guess against the secret word and returns feedback for each letter.
-        
-        Feedback:
-            - "green": correct letter in the correct position.
-            - "yellow": letter is in the word but in the wrong position.
-            - "wrong": letter is not in the word.
-        
-        Args:
-            guess (str): The player's guess.
-        
-        Returns:
-            List[str]: A list of feedback tokens for each letter.
-        """
-        feedback = [None] * self.state.game_state["word_length"]
-        secret_list = list(self.state.game_state["secret_word"])
-        guess_list = list(guess)
-
-        # First pass: mark correct letters in the correct position (green)
-        for i in range(self.word_length):
-            if guess_list[i] == secret_list[i]:
-                feedback[i] = "G"
-                secret_list[i] = None  # Mark this letter as accounted for
-
-        # Second pass: mark correct letters in the wrong position (yellow) or wrong letters
-        for i in range(self.word_length):
-            if feedback[i] is None:
-                if guess_list[i] in secret_list:
-                    feedback[i] = "Y"
-                    # Remove the first occurrence of guess_list[i] from secret_list
-                    index = secret_list.index(guess_list[i])
-                    secret_list[index] = None
-                else:
-                    feedback[i] = "X"
-        return feedback
+        """Evaluates the player's guess against the secret word using shared utility."""
+        return evaluate_guess(guess, self.state.game_state["secret_word"], self.word_length)
     
     def _render_board(self) -> str:
         """ Renders the board in full Wordle format. """
