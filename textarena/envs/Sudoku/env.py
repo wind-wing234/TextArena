@@ -125,8 +125,9 @@ class SudokuEnv(ta.Env):
             "Rules and Instructions:\n"
             "1. **Do not overwrite** the initial numbers provided in the grid.\n"
             "2. **Only fill** empty cells represented by '.'.\n"
-            "3. You may respond in any manner you prefer, but ensure that your response includes the format of '[row column number]'.\n"
+            "3. You may respond in any manner you prefer, but ensure that your response includes one or more moves in the format of '[row column number]'. Multiple moves can be separated by spaces, e.g., '[1 3 3] [4 3 7]'.\n"
             "4. **Ensure** that your move does not violate Sudoku rules. Invalid moves will result in penalties.\n"
+            "5. If you submit multiple moves and any move is invalid, the step is invalid but earlier valid moves remain.\n"
             "Examples:\n"
             "- **Valid Move**:\n"
             "  - Grid Snippet Before Move:\n"
@@ -152,30 +153,38 @@ class SudokuEnv(ta.Env):
         self.state.add_observation(from_id=player_id, to_id=-1, message=action, observation_type=ta.ObservationType.PLAYER_ACTION) ## update the observation
         ## validate the actions
         ## extract the format [row column number] from the action
-        action_search_pattern = re.compile(r"\[(\d+)\s(\d+)\s(\d+)\]")
-        match = action_search_pattern.search(action)
+        action_search_pattern = re.compile(r"\[\s*(\d+)\s*(?:[,;\s]+)\s*(\d+)\s*(?:[,;\s]+)\s*(\d+)\s*\]")
+        matches = action_search_pattern.findall(action)
 
-        if not match: self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=f"Invalid move format. Player {player_id} did not respond with valid 'row column number'.")
+        if not matches:
+            self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=f"Invalid move format. Player {player_id} did not respond with valid 'row column number'.")
         else:
-            row, col, num = map(int, match.groups())
-            if row < 1 or row > 9 or col < 1 or col > 9 or num < 1 or num > 9:
-                self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=f"Invalid move. Player {player_id} attempted to place {num} at ({row}, {col}), which is out of bounds.")
-            else:
+            any_success = False
+            for row_str, col_str, num_str in matches:
+                row, col, num = map(int, (row_str, col_str, num_str))
+                if row < 1 or row > 9 or col < 1 or col > 9 or num < 1 or num > 9:
+                    self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=f"Invalid move. Player {player_id} attempted to place {num} at ({row}, {col}), which is out of bounds.")
+                    break
                 row_idx, col_idx = row - 1, col - 1
                 ## check if the cell is already filled in the initial grid
                 if self.state.game_state["board"][row_idx][col_idx] != 0:
                     self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=f"Invalid move. Player {player_id} attempted to overwrite a pre-filled cell ({row}, {col}).")
+                    break
                 elif self._is_move_correct(row_idx, col_idx, num):
                     self.state.game_state["board"][row_idx][col_idx] = num ## update the grid
-                    self.state.add_observation(message=f"Board state: \n{self._get_grid_string_with_indices()}", observation_type=ta.ObservationType.GAME_BOARD) ## update the observation
+                    any_success = True
+                    ## check if the game is completed
+                    if self._is_puzzle_complete():
+                        self.state.game_state["completed"] = True
+                        self.state.set_outcome(reward=1, reason=f"Congratulations! Player {player_id} completed the Sudoku puzzle.")
+                        break
                 else:
                     self.state.set_invalid_move(reward=self._get_percentage_completion(), reason=f"Invalid move. Player {player_id} attempted to place {num} at ({row}, {col}), which violates Sudoku rules.")
+                    break
 
-                ## check if the game is completed
-                if self._is_puzzle_complete():
-                    self.state.game_state["completed"] = True
-                    self.state.set_outcome(reward=1, reason=f"Congratulations! Player {player_id} completed the Sudoku puzzle.")
-                self.state.game_state["rendered_board"] = self._get_grid_string_with_indices(self.state.game_state["board"])
+            if any_success:
+                self.state.add_observation(message=f"Board state: \n{self._get_grid_string_with_indices()}", observation_type=ta.ObservationType.GAME_BOARD) ## update the observation
+            self.state.game_state["rendered_board"] = self._get_grid_string_with_indices(self.state.game_state["board"])
 
         # check turn count
         if self.state.check_turn_limit() and not self.state.done:

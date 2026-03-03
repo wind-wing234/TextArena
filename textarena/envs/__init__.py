@@ -114,6 +114,14 @@ register_with_versions(id="Sudoku-v0",          entry_point="textarena.envs.Sudo
 register_with_versions(id="Sudoku-v0-medium",   entry_point="textarena.envs.Sudoku.env:SudokuEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameBoardObservationWrapper, ActionFormattingWrapper]}, clues=40, max_turns=100)
 register_with_versions(id="Sudoku-v0-hard",     entry_point="textarena.envs.Sudoku.env:SudokuEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameBoardObservationWrapper, ActionFormattingWrapper]}, clues=20, max_turns=100)
 
+# Sudoku Competitive (2 Player)
+register_with_versions(id="Sudoku-competitive-v0", entry_point="textarena.envs.Sudoku.competitive_env:CompetitiveSudokuEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameBoardObservationWrapper, ActionFormattingWrapper]}, clues=60, max_turns=100, progress_broadcast_interval=1)
+register_with_versions(id="Sudoku-competitive-v0-hard", entry_point="textarena.envs.Sudoku.competitive_env:CompetitiveSudokuEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameBoardObservationWrapper, ActionFormattingWrapper]}, clues=20, max_turns=100, progress_broadcast_interval=1)
+
+# Sudoku Cooperative (2 Player)
+register_with_versions(id="Sudoku-cooperative-v0", entry_point="textarena.envs.Sudoku.cooperative_env:CooperativeSudokuEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameBoardObservationWrapper, ActionFormattingWrapper]}, clues=60, max_turns=100, enable_communication=True, max_communications=2)
+register_with_versions(id="Sudoku-cooperative-v0-hard", entry_point="textarena.envs.Sudoku.cooperative_env:CooperativeSudokuEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameBoardObservationWrapper, ActionFormattingWrapper]}, clues=20, max_turns=100, enable_communication=True, max_communications=2)
+
 # ThreeCardMonte [1 Player]
 register_with_versions(id="ThreeCardMonte-v0", entry_point="textarena.envs.ThreeCardMonte.env:ThreeCardMonteEnv", wrappers={"default": DEFAULT_WRAPPERS, "-train": [GameMessagesObservationWrapper, ActionFormattingWrapper]}, num_cups=3, steps=10)
 
